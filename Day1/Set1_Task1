@@ -1,0 +1,55 @@
+
+package com.day1_Set1;
+public class Task1 {
+    public static void main(String[] args) {
+        String[] orderId = {"ORD101", "ORD102", "ORD103", "ORD104", "ORD105"};
+        String searchId = "ORD104";
+        int linearCount = 0;
+        int binaryCount = 0;
+        int linearPosition = -1;
+        int binaryPosition = -1;
+        System.out.println("LINEAR SEARCH");
+        for (int i = 0; i < 5; i++) {
+            linearCount++;
+            if (orderId[i].equals(searchId)) {
+                linearPosition = i;
+                break;
+            }
+        }
+        if (linearPosition != -1)
+            System.out.println("Order Found at Position: " + (linearPosition + 1));
+        else
+            System.out.println("Order Not Found");
+        System.out.println("Number of Comparisons: " + linearCount);
+        System.out.println("\nBINARY SEARCH");
+        int low = 0;
+        int high = 4;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            binaryCount++;
+            if (orderId[mid].equals(searchId)) {
+                binaryPosition = mid;
+                break;
+            }
+            else if (orderId[mid].compareTo(searchId) < 0)
+                low = mid + 1;
+            else
+                high = mid - 1;
+        }
+        if (binaryPosition != -1)
+            System.out.println("Order Found at Position: " + (binaryPosition + 1));
+        else
+            System.out.println("Order Not Found");
+        System.out.println("Number of Comparisons: " + binaryCount);
+    }
+}
+
+OUTPUT
+
+LINEAR SEARCH
+Order Found at Position: 4
+Number of Comparisons: 4
+
+BINARY SEARCH
+Order Found at Position: 4
+Number of Comparisons: 2
