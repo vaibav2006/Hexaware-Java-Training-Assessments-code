@@ -1,0 +1,38 @@
+
+package com.day1_Set1;
+import java.util.HashMap;
+public class Task3 {
+    public static void main(String[] args) {
+        String[] orderId = {"ORD101", "ORD102", "ORD103", "ORD104", "ORD105"};
+        String[] customerId = {"C101", "C102", "C101", "C103", "C102"};
+        int[] amount = {500, 700, 500, 900, 700};
+        String[] time = {"10:30", "10:31", "10:30", "10:32", "10:31"};
+        HashMap<String, String> map = new HashMap<>();
+        int count = 0;
+        for (int i = 0; i < 5; i++) {
+            String key = customerId[i] + "-" + amount[i] + "-" + time[i];
+            if (map.containsKey(key)) {
+                System.out.println("Duplicate Order: " + orderId[i]);
+                System.out.println("Original Order: " + map.get(key));
+                count++;
+            }
+            else {
+                map.put(key, orderId[i]);
+            }
+        }
+        System.out.println("Total Duplicate Orders: " + count);
+        System.out.println("Time Complexity: O(n) Average");
+        System.out.println("Space Complexity: O(n)");
+    }
+}
+
+
+OUTPUT
+
+Duplicate Order: ORD103
+Original Order: ORD101
+Duplicate Order: ORD105
+Original Order: ORD102
+Total Duplicate Orders: 2
+Time Complexity: O(n) Average
+Space Complexity: O(n)
