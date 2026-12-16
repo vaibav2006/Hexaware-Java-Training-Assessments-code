@@ -1,0 +1,87 @@
+
+package com.day1_Set1;
+import java.util.*;
+public class Task4 {
+    static class MyStack {
+        String[] stack = new String[5];
+        int top = -1;
+        void push(String value) {
+            stack[++top] = value;
+        }
+        String pop() {
+            if (top == -1)
+                return "Stack is empty";
+            return stack[top--];
+        }
+        void display() {
+            for (int i = top; i >= 0; i--)
+                System.out.println(stack[i]);
+        }
+    }
+    static class MyQueue {
+        String[] queue = new String[5];
+        int front = 0, rear = -1;
+        void enqueue(String value) {
+            queue[++rear] = value;
+        }
+        String dequeue() {
+            if (front > rear)
+                return "Queue is empty";
+            return queue[front++];
+        }
+        void display() {
+            for (int i = front; i <= rear; i++)
+                System.out.println(queue[i]);
+        }
+    }
+    public static void main(String[] args) {
+        System.out.println("OWN STACK - UNDO ORDER EDIT");
+        MyStack s = new MyStack();
+        s.push("Amount changed");
+        s.push("Address changed");
+        s.push("Phone number changed");
+        System.out.println("Stack contents:");
+        s.display();
+        System.out.println("Undo last edit: " + s.pop());
+        System.out.println("\nOWN QUEUE - DISPATCH LINE");
+        MyQueue q = new MyQueue();
+        q.enqueue("ORD101");
+        q.enqueue("ORD102");
+        q.enqueue("ORD103");
+        System.out.println("Dispatch queue:");
+        q.display();
+        System.out.println("Dispatched order: " + q.dequeue());
+        System.out.println("\nBUILT-IN STACK");
+        Stack<String> builtStack = new Stack<>();
+        builtStack.push("Edit 1");
+        builtStack.push("Edit 2");
+        System.out.println("Undo: " + builtStack.pop());
+        System.out.println("\nBUILT-IN QUEUE");
+        Queue<String> builtQueue = new LinkedList<>();
+        builtQueue.add("ORD201");
+        builtQueue.add("ORD202");
+        System.out.println("Dispatched: " + builtQueue.remove());
+        System.out.println("\nStack Push and Pop: O(1)");
+        System.out.println("Queue Enqueue and Dequeue: O(1)");
+    }
+}
+
+
+
+OUTPUT
+
+OWN QUEUE - DISPATCH LINE
+Dispatch queue:
+ORD101
+ORD102
+ORD103
+Dispatched order: ORD101
+
+BUILT-IN STACK
+Undo: Edit 2
+
+BUILT-IN QUEUE
+Dispatched: ORD201
+
+Stack Push and Pop: O(1)
+Queue Enqueue and Dequeue: O(1)
