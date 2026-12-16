@@ -1,0 +1,69 @@
+
+package com.day1_Set1;
+public class Task2 {
+    static void display(int[] a) {
+        for (int i = 0; i < 5; i++)
+            System.out.print(a[i] + " ");
+        System.out.println();
+    }
+    static void bubbleSort(int[] a) {
+        int temp;
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 4 - i; j++) {
+                if (a[j] < a[j + 1]) {
+                    temp = a[j];
+                    a[j] = a[j + 1];
+                    a[j + 1] = temp;
+                }
+            }
+        }
+    }
+    static void mergeSort(int[] a, int low, int high) {
+        if (low < high) {
+            int mid = (low + high) / 2;
+            mergeSort(a, low, mid);
+            mergeSort(a, mid + 1, high);
+            merge(a, low, mid, high);
+        }
+    }
+    static void merge(int[] a, int low, int mid, int high) {
+        int[] temp = new int[5];
+        int i = low;
+        int j = mid + 1;
+        int k = low;
+        while (i <= mid && j <= high) {
+            if (a[i] >= a[j])
+                temp[k++] = a[i++];
+            else
+                temp[k++] = a[j++];
+        }
+        while (i <= mid)
+            temp[k++] = a[i++];
+        while (j <= high)
+            temp[k++] = a[j++];
+        for (i = low; i <= high; i++)
+            a[i] = temp[i];
+    }
+    public static void main(String[] args) {
+        int[] amount1 = {500, 1200, 300, 900, 700};
+        int[] amount2 = {500, 1200, 300, 900, 700};
+        System.out.println("BUBBLE SORT");
+        bubbleSort(amount1);
+        System.out.print("Final Sorted Amounts: ");
+        display(amount1);
+        System.out.println("\nMERGE SORT");
+        mergeSort(amount2, 0, 4);
+        System.out.print("Final Sorted Amounts: ");
+        display(amount2);
+    }
+}
+
+
+
+OUTPUT
+
+BUBBLE SORT
+Final Sorted Amounts: 1200 900 700 500 300 
+
+MERGE SORT
+Final Sorted Amounts: 1200 900 700 500 300
