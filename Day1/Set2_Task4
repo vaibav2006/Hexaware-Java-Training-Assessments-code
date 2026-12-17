@@ -1,0 +1,84 @@
+
+package com.day1_Set2;
+class MyQueue {
+    int a[] = new int[5];
+    int front = 0, rear = -1;
+    void add(int x) {
+        if (rear == a.length - 1) {
+            System.out.println("Queue is Full");
+            return;
+        }
+        a[++rear] = x;
+    }
+    void remove() {
+        if (front > rear) {
+            System.out.println("Queue is Empty");
+            return;
+        }
+        System.out.println("Reviewed Transaction: " + a[front++]);
+    }
+    void display() {
+        for (int i = front; i <= rear; i++)
+            System.out.print(a[i] + " ");
+        System.out.println();
+    }
+}
+class MyStack {
+    int a[] = new int[5];
+    int top = -1;
+    void push(int x) {
+        if (top == a.length - 1) {
+            System.out.println("Stack is Full");
+            return;
+        }
+        a[++top] = x;
+    }
+    void pop() {
+        if (top == -1) {
+            System.out.println("Stack is Empty");
+            return;
+        }
+        System.out.println("Reversed Adjustment: " + a[top--]);
+    }
+    void display() {
+        for (int i = top; i >= 0; i--)
+            System.out.print(a[i] + " ");
+        System.out.println();
+    }
+}
+public class Task4 {
+    public static void main(String[] args) {
+        MyQueue q = new MyQueue();
+        System.out.println("REVIEW QUEUE");
+        q.add(101);
+        q.add(102);
+        q.add(103);
+        System.out.print("Queue: ");
+        q.display();
+        q.remove();
+        System.out.print("Remaining Queue: ");
+        q.display();
+        MyStack s = new MyStack();
+        System.out.println("\nADJUSTMENT STACK");
+        s.push(201);
+        s.push(202);
+        s.push(203);
+        System.out.print("Stack: ");
+        s.display();
+        s.pop();
+        System.out.print("Remaining Stack: ");
+        s.display();
+    }
+}
+
+
+OUTPUT:
+MANUAL REVIEW QUEUE
+Queue: 101 102 103
+Reviewed Transaction: 101
+Remaining Queue: 102 103
+
+ADJUSTMENT STACK
+Stack: 203 202 201
+Reversed Adjustment: 203
+Remaining Stack: 202 201
