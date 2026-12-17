@@ -41,6 +41,9 @@ public class Task1 {
         else
             System.out.println("Order Not Found");
         System.out.println("Number of Comparisons: " + binaryCount);
+        System.out.println("Time Complexity of 50000 data:");
+        System.out.println("Linear Search:O(50000)");
+        System.out.println("Binary Search:O(log2(50000)");
     }
 }
 
@@ -53,3 +56,6 @@ Number of Comparisons: 4
 BINARY SEARCH
 Order Found at Position: 4
 Number of Comparisons: 2
+Time Complexity of 50000 data:
+Linear Search:O(50000)
+Binary Search:O(log2(50000)
