@@ -1,23 +1,40 @@
 
 package com.day1_Set1;
+
+import java.util.Arrays;
+
 public class Task2 {
+
+    static int comparisons = 0;
+    static int swaps = 0;
+
     static void display(int[] a) {
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < a.length; i++)
             System.out.print(a[i] + " ");
         System.out.println();
     }
+
+    // Bubble Sort - O(n2)
     static void bubbleSort(int[] a) {
         int temp;
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 4 - i; j++) {
+        comparisons = 0;
+        swaps = 0;
+
+        for (int i = 0; i < a.length - 1; i++) {
+            for (int j = 0; j < a.length - 1 - i; j++) {
+                comparisons++;
+
                 if (a[j] < a[j + 1]) {
                     temp = a[j];
                     a[j] = a[j + 1];
                     a[j + 1] = temp;
+                    swaps++;
                 }
             }
         }
     }
+
+    // Merge Sort - O(n log n)
     static void mergeSort(int[] a, int low, int high) {
         if (low < high) {
             int mid = (low + high) / 2;
@@ -26,44 +43,68 @@ public class Task2 {
             merge(a, low, mid, high);
         }
     }
+
     static void merge(int[] a, int low, int mid, int high) {
-        int[] temp = new int[5];
-        int i = low;
-        int j = mid + 1;
-        int k = low;
+        int[] temp = new int[high - low + 1];
+
+        int i = low, j = mid + 1, k = 0;
+
         while (i <= mid && j <= high) {
+            comparisons++;
+
             if (a[i] >= a[j])
                 temp[k++] = a[i++];
             else
                 temp[k++] = a[j++];
         }
+
         while (i <= mid)
             temp[k++] = a[i++];
+
         while (j <= high)
             temp[k++] = a[j++];
-        for (i = low; i <= high; i++)
-            a[i] = temp[i];
+
+        for (i = 0; i < temp.length; i++)
+            a[low + i] = temp[i];
     }
+
     public static void main(String[] args) {
+
         int[] amount1 = {500, 1200, 300, 900, 700};
         int[] amount2 = {500, 1200, 300, 900, 700};
+        int[] amount3 = {500, 1200, 300, 900, 700};
+
         System.out.println("BUBBLE SORT");
         bubbleSort(amount1);
-        System.out.print("Final Sorted Amounts: ");
         display(amount1);
+        System.out.println("Comparisons: " + comparisons);
+        System.out.println("Swaps: " + swaps);
+
         System.out.println("\nMERGE SORT");
-        mergeSort(amount2, 0, 4);
-        System.out.print("Final Sorted Amounts: ");
+        comparisons = 0;
+        mergeSort(amount2, 0, amount2.length - 1);
         display(amount2);
+        System.out.println("Comparisons: " + comparisons);
+
+        System.out.println("\nBUILT-IN SORT");
+        Arrays.sort(amount3);
+        for (int i = amount3.length - 1; i >= 0; i--)
+            System.out.print(amount3[i] + " ");
+        System.out.println();
     }
 }
-
 
 
 OUTPUT
 
 BUBBLE SORT
-Final Sorted Amounts: 1200 900 700 500 300 
+1200 900 700 500 300
+Comparisons: 10
+Swaps: 5
 
 MERGE SORT
-Final Sorted Amounts: 1200 900 700 500 300
+1200 900 700 500 300
+Comparisons: 7
+
+BUILT-IN SORT
+1200 900 700 500 300
