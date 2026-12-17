@@ -1,0 +1,62 @@
+
+package com.day1_Set2;
+public class Task1 {
+    static int linear(int a[], int key) {
+        int count = 0;
+        for (int i = 0; i < a.length; i++) {
+            count++;
+            if (a[i] == key) {
+                System.out.println("Linear Search Position: " + (i + 1));
+                return count;
+            }
+        }
+        return count;
+    }
+    static int binary(int a[], int key) {
+        int low = 0, high = a.length - 1, count = 0;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            count++;
+            if (a[mid] == key) {
+                System.out.println("Binary Search Position: " + (mid + 1));
+                return count;
+            } else if (key < a[mid]) {
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return count;
+    }
+    public static void main(String[] args) {
+        int a[] = new int[100000];
+        for (int i = 0; i < a.length; i++)
+            a[i] = 100001 + i;
+        int key = 150000;
+        System.out.println("Transaction ID: " + key);
+        System.out.println("Linear Comparisons: " + linear(a, key));
+        System.out.println("Binary Comparisons: " + binary(a, key));
+        System.out.println("\nCOMPARISON COUNTS");
+        System.out.println("Linear Best Case: 1");
+        System.out.println("Linear Average Case: 50000.5");
+        System.out.println("Linear Worst Case: 100000");
+        System.out.println("Binary Best Case: 1");
+        System.out.println("Binary Worst Case: 17");
+    }
+}
+
+
+OUTPUT
+
+Transaction ID: 150000
+Linear Search Position: 50000
+Linear Comparisons: 50000
+Binary Search Position: 50000
+Binary Comparisons: 1
+
+COMPARISON COUNTS
+Linear Best Case: 1
+Linear Average Case: 50000.5
+Linear Worst Case: 100000
+Binary Best Case: 1
+Binary Worst Case: 17
