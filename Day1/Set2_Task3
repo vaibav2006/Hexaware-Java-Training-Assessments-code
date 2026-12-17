@@ -1,0 +1,38 @@
+
+package com.day1_Set2;
+import java.util.HashMap;
+public class Task3 {
+    public static void main(String[] args) {
+        String account[] = {"A101", "A102", "A101", "A101", "A102"};
+        int amount[] = {500, 1000, 500, 500, 1000};
+        String merchant[] = {"Amazon", "Flipkart", "Amazon", "Amazon", "Flipkart"};
+        int time[] = {1000, 1010, 1040, 1110, 1200};
+        HashMap<String, Integer> map = new HashMap<>();
+        for (int i = 0; i < account.length; i++) {
+            String key = account[i] + "-" + amount[i] + "-" + merchant[i];
+            if (map.containsKey(key)) {
+                int old = map.get(key);
+                int diff = time[i] - old;
+                if (diff <= 60) {
+                    System.out.println("Duplicate Transaction Found");
+                    System.out.println("Account: " + account[i]);
+                    System.out.println("Amount: " + amount[i]);
+                    System.out.println("Merchant: " + merchant[i]);
+                    System.out.println("Time Difference: " + diff + " seconds");
+                }
+            }
+            map.put(key, time[i]);
+        }
+    }
+}
+
+Justification:
+HashMap is suitable because the program needs to quickly check whether the same account, amount, and merchant combination has appeared before.
+Space: O(n), because the HashMap may store one entry for every key
+
+OUTPUT:
+Duplicate Transaction Found
+Account: A101
+Amount: 500
+Merchant: Amazon
+Time Difference: 40 seconds
