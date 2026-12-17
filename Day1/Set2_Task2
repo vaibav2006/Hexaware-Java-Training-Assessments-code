@@ -1,0 +1,86 @@
+package com.day1_Set2;
+public class Task2 {
+    static void insertion(int t[], String s[]) {
+        for (int i = 1; i < t.length; i++) {
+            int key = t[i];
+            String name = s[i];
+            int j = i - 1;
+            while (j >= 0 && t[j] > key) {
+                t[j + 1] = t[j];
+                s[j + 1] = s[j];
+                j--;
+            }
+            t[j + 1] = key;
+            s[j + 1] = name;
+        }
+    }
+    static void merge(int t[], String s[], int low, int mid, int high) {
+        int n = high - low + 1;
+        int a[] = new int[n];
+        String b[] = new String[n];
+        int i = low, j = mid + 1, k = 0;
+        while (i <= mid && j <= high) {
+            if (t[i] <= t[j]) {
+                a[k] = t[i];
+                b[k++] = s[i++];
+            } else {
+                a[k] = t[j];
+                b[k++] = s[j++];
+            }
+        }
+        while (i <= mid) {
+            a[k] = t[i];
+            b[k++] = s[i++];
+        }
+        while (j <= high) {
+            a[k] = t[j];
+            b[k++] = s[j++];
+        }
+        for (i = 0; i < n; i++) {
+            t[low + i] = a[i];
+            s[low + i] = b[i];
+        }
+    }
+    static void mergeSort(int t[], String s[], int low, int high) {
+        if (low < high) {
+            int mid = (low + high) / 2;
+            mergeSort(t, s, low, mid);
+            mergeSort(t, s, mid + 1, high);
+            merge(t, s, low, mid, high);
+        }
+    }
+    static void display(int t[], String s[]) {
+        for (int i = 0; i < t.length; i++)
+            System.out.println(t[i] + " - " + s[i]);
+    }
+    public static void main(String[] args) {
+        int t[] = {1030, 915, 1030, 1100, 945};
+        String s[] = {"ATM Withdrawal", "Deposit", "Card Payment", "Online Transfer", "Cash Deposit"};
+        int t2[] = t.clone();
+        String s2[] = s.clone();
+        System.out.println("INSERTION SORT");
+        insertion(t, s);
+        display(t, s);
+        System.out.println("\nMERGE SORT");
+        mergeSort(t2, s2, 0, t2.length - 1);
+        display(t2, s2);
+    }
+}
+
+
+
+Output
+
+INSERTION SORT
+915 - Deposit
+945 - Cash Deposit
+1030 - ATM Withdrawal
+1030 - Card Payment
+1100 - Online Transfer
+
+MERGE SORT
+915 - Deposit
+945 - Cash Deposit
+1030 - ATM Withdrawal
+1030 - Card Payment
+1100 - Online Transfer
