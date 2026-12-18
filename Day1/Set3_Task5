@@ -1,0 +1,144 @@
+
+package com.day1_Set3;
+public class Task5 {
+    static class Appointment {
+        String name;
+        int start, end;
+        Appointment(String name, int start, int end) {
+            this.name = name;
+            this.start = start;
+            this.end = end;
+        }
+    }
+    static void sort(Appointment a[]) {
+        for (int i = 1; i < a.length; i++) {
+            Appointment key = a[i];
+            int j = i - 1;
+            while (j >= 0 && a[j].end > key.end) {
+                a[j + 1] = a[j];
+                j--;
+            }
+            a[j + 1] = key;
+        }
+    }
+    static void greedy(Appointment a[]) {
+        int count = 0;
+        int lastEnd = -1;
+        System.out.println("GREEDY APPOINTMENTS");
+        for (int i = 0; i < a.length; i++) {
+            if (a[i].start >= lastEnd) {
+                System.out.println(a[i].name + " " + a[i].start + "-" + a[i].end);
+                lastEnd = a[i].end;
+                count++;
+            }
+        }
+        System.out.println("Maximum Appointments: " + count);
+    }
+    static void dp(Appointment a[]) {
+        int n = a.length;
+        int p[] = new int[n];
+        int d[] = new int[n + 1];
+        for (int i = 0; i < n; i++) {
+            p[i] = 0;
+            for (int j = 0; j < i; j++) {
+                if (a[j].end <= a[i].start)
+                    p[i] = j + 1;
+            }
+        }
+        for (int i = 1; i <= n; i++) {
+            int include = 1 + d[p[i - 1]];
+            int exclude = d[i - 1];
+            if (include > exclude)
+                d[i] = include;
+            else
+                d[i] = exclude;
+        }
+        System.out.println("\nDYNAMIC PROGRAMMING APPOINTMENTS");
+        int i = n;
+        while (i > 0) {
+            if (1 + d[p[i - 1]] > d[i - 1]) {
+                System.out.println(a[i - 1].name + " " + a[i - 1].start + "-" + a[i - 1].end);
+                i = p[i - 1];
+            } else {
+                i--;
+            }
+        }
+        System.out.println("Maximum Appointments: " + d[n]);
+    }
+    public static void main(String[] args) {
+        Appointment a[] = {
+            new Appointment("A1", 9, 10),
+            new Appointment("A2", 9, 11),
+            new Appointment("A3", 10, 11),
+            new Appointment("A4", 11, 12),
+            new Appointment("A5", 10, 12),
+            new Appointment("A6", 12, 13)
+        };
+        sort(a);
+        greedy(a);
+        dp(a);
+    }
+}
+/*
+Explanation:
+
+Greedy Algorithm:
+The Greedy method selects the appointment that finishes earliest.
+It checks whether the next appointment starts after or at the
+ending time of the previously selected appointment.
+If there is no overlap, the appointment is selected.
+This continues until all appointments are checked.
+
+Dynamic Programming:
+The DP method uses two arrays.
+p[] stores the last compatible appointment position.
+d[] stores the maximum number of appointments that can be
+attended among the first i appointments.
+
+For every appointment, two choices are considered:
+1. Include the current appointment.
+2. Exclude the current appointment.
+
+The recurrence is:
+dp[i] = max(1 + dp[p[i-1]], dp[i-1])
+
+The program selects the choice that gives the maximum number
+of appointments and reconstructs the selected schedule.
+
+Comparison:
+Greedy selects the earliest finishing compatible appointment.
+Dynamic Programming considers both including and excluding
+each appointment to calculate the best result.
+
+For this problem, where every appointment has equal value
+and the objective is to maximize the number of appointments,
+earliest-finish-time Greedy is also optimal.
+Therefore, both methods can produce the same maximum count.
+
+Time Complexity:
+Insertion Sort: O(n^2)
+Greedy Selection: O(n) after sorting
+DP Compatibility Search: O(n^2)
+DP Calculation: O(n)
+
+Greedy is simpler and faster for maximizing the number of
+non-overlapping appointments when all appointments have equal value.
+Dynamic Programming is useful when the problem requires considering
+additional values, such as appointment profits or priorities.
+*/
+
+
+OUTPUT:
+GREEDY APPOINTMENTS
+A1 9-10
+A3 10-11
+A4 11-12
+A6 12-13
+Maximum Appointments: 4
+
+DYNAMIC PROGRAMMING APPOINTMENTS
+A6 12-13
+A4 11-12
+A3 10-11
+A1 9-10
+Maximum Appointments: 4
