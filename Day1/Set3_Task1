@@ -1,0 +1,95 @@
+
+package com.day1_Set3;
+public class Task1 {
+    static long linearCount = 0;
+    static long binaryCount = 0;
+    static int linearSearch(String a[], String key) {
+        for (int i = 0; i < a.length; i++) {
+            linearCount++;
+            if (a[i].equals(key))
+                return i;
+        }
+        return -1;
+    }
+    static int binarySearch(String a[], String key) {
+        int low = 0, high = a.length - 1;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            binaryCount++;
+            int result = a[mid].compareTo(key);
+            if (result == 0)
+                return mid;
+            else if (result < 0)
+                low = mid + 1;
+            else
+                high = mid - 1;
+        }
+        return -1;
+    }
+    public static void main(String[] args) {
+        String patient[] = new String[20000];
+        for (int i = 0; i < patient.length; i++)
+            patient[i] = "P" + (100000 + i);
+        String search[] = new String[1000];
+        for (int i = 0; i < search.length; i++)
+            search[i] = patient[(i * 19) % 20000];
+        long start = System.nanoTime();
+        for (int i = 0; i < search.length; i++)
+            linearSearch(patient, search[i]);
+        long end = System.nanoTime();
+        long linearTime = end - start;
+        start = System.nanoTime();
+        for (int i = 0; i < search.length; i++)
+            binarySearch(patient, search[i]);
+        end = System.nanoTime();
+        long binaryTime = end - start;
+        System.out.println("TOTAL PATIENTS: " + patient.length);
+        System.out.println("TOTAL SEARCHES: " + search.length);
+        System.out.println("\nLINEAR SEARCH");
+        System.out.println("Comparisons: " + linearCount);
+        System.out.println("Time: " + linearTime / 1000000.0 + " ms");
+        System.out.println("\nBINARY SEARCH");
+        System.out.println("Comparisons: " + binaryCount);
+        System.out.println("Time: " + binaryTime / 1000000.0 + " ms");
+    }
+}
+/*
+Explanation:
+This program creates 20,000 patient records with unique patient IDs.
+It performs 1,000 searches using Linear Search and Binary Search.
+Linear Search checks patient IDs one by one until the required ID is found.
+Binary Search checks the middle element and repeatedly divides the search area into half.
+The patient records are sorted, so Binary Search can be applied.
+System.nanoTime() is used to measure the execution time of both algorithms.
+The comparison counters record how many patient IDs are checked.
+
+Time Complexity:
+Linear Search:
+Best Case: O(1)
+Average Case: O(n)
+Worst Case: O(n)
+
+Binary Search:
+Best Case: O(1)
+Average Case: O(log n)
+Worst Case: O(log n)
+
+Conclusion:
+Binary Search is faster for large sorted patient records because it
+reduces the search area by half in every iteration.
+Linear Search does not require sorted records, but it may check
+many records before finding the required patient.
+*/
+
+
+OUTPUT:
+TOTAL PATIENTS: 20000
+TOTAL SEARCHES: 1000
+
+LINEAR SEARCH
+Comparisons: 9491500
+Time: 37.7859 ms
+
+BINARY SEARCH
+Comparisons: 13361
+Time: 2.3423 ms
