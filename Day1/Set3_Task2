@@ -1,0 +1,144 @@
+
+package com.day1_Set3;
+public class Task2 {
+    static int selectionSwaps = 0;
+    static int quickSwaps = 0;
+    static class Appointment {
+        int id, urgency, arrival;
+        Appointment(int id, int urgency, int arrival) {
+            this.id = id;
+            this.urgency = urgency;
+            this.arrival = arrival;
+        }
+    }
+    static boolean before(Appointment a, Appointment b) {
+        if (a.urgency > b.urgency)
+            return true;
+        if (a.urgency == b.urgency && a.arrival < b.arrival)
+            return true;
+        return false;
+    }
+    static void display(Appointment a[]) {
+        for (int i = 0; i < a.length; i++)
+            System.out.println("P" + a[i].id + " Urgency: " + a[i].urgency + " Arrival: " + a[i].arrival);
+    }
+    static void selectionSort(Appointment a[]) {
+        for (int i = 0; i < a.length - 1; i++) {
+            int min = i;
+            for (int j = i + 1; j < a.length; j++) {
+                if (before(a[j], a[min]))
+                    min = j;
+            }
+            if (min != i) {
+                Appointment temp = a[i];
+                a[i] = a[min];
+                a[min] = temp;
+                selectionSwaps++;
+            }
+        }
+    }
+    static int partition(Appointment a[], int low, int high) {
+        Appointment pivot = a[high];
+        int i = low - 1;
+        for (int j = low; j < high; j++) {
+            if (before(a[j], pivot)) {
+                i++;
+                if (i != j) {
+                    Appointment temp = a[i];
+                    a[i] = a[j];
+                    a[j] = temp;
+                    quickSwaps++;
+                }
+            }
+        }
+        if (i + 1 != high) {
+            Appointment temp = a[i + 1];
+            a[i + 1] = a[high];
+            a[high] = temp;
+            quickSwaps++;
+        }
+        return i + 1;
+    }
+    static void quickSort(Appointment a[], int low, int high) {
+        if (low < high) {
+            int p = partition(a, low, high);
+            quickSort(a, low, p - 1);
+            quickSort(a, p + 1, high);
+        }
+    }
+    public static void main(String[] args) {
+        Appointment a[] = {
+            new Appointment(101, 2, 930),
+            new Appointment(102, 3, 1000),
+            new Appointment(103, 1, 900),
+            new Appointment(104, 3, 900),
+            new Appointment(105, 2, 830),
+            new Appointment(106, 1, 1100),
+            new Appointment(107, 3, 1030),
+            new Appointment(108, 2, 1000)
+        };
+        Appointment b[] = a.clone();
+        System.out.println("SELECTION SORT");
+        long start = System.nanoTime();
+        selectionSort(a);
+        long end = System.nanoTime();
+        display(a);
+        System.out.println("Swaps: " + selectionSwaps);
+        System.out.println("Time: " + (end - start) / 1000000.0 + " ms");
+        System.out.println("\nQUICK SORT");
+        start = System.nanoTime();
+        quickSort(b, 0, b.length - 1);
+        end = System.nanoTime();
+        display(b);
+        System.out.println("Swaps: " + quickSwaps);
+        System.out.println("Time: " + (end - start) / 1000000.0 + " ms");
+    }
+}
+/*
+Explanation:
+
+Selection Sort:
+Selection Sort finds the best appointment from the unsorted portion
+and places it in the correct position by swapping.
+It repeats this process until all appointments are sorted.
+
+Quick Sort:
+Quick Sort selects the last appointment as the pivot.
+It places appointments that should come before the pivot on its left side.
+It then recursively sorts the left and right portions.
+The program counts swaps performed by both algorithms.
+System.nanoTime() measures their execution time.
+
+
+Comparison:
+Selection Sort is simple and performs at most n-1 actual swaps.
+Quick Sort is generally faster for large appointment lists.
+However, Quick Sort can take O(n^2) time in the worst case.
+*/
+
+
+
+OUTPUT:
+SELECTION SORT
+P104 Urgency: 3 Arrival: 900
+P102 Urgency: 3 Arrival: 1000
+P107 Urgency: 3 Arrival: 1030
+P105 Urgency: 2 Arrival: 830
+P101 Urgency: 2 Arrival: 930
+P108 Urgency: 2 Arrival: 1000
+P103 Urgency: 1 Arrival: 900
+P106 Urgency: 1 Arrival: 1100
+Swaps: 4
+Time: 0.0091 ms
+
+QUICK SORT
+P104 Urgency: 3 Arrival: 900
+P102 Urgency: 3 Arrival: 1000
+P107 Urgency: 3 Arrival: 1030
+P105 Urgency: 2 Arrival: 830
+P101 Urgency: 2 Arrival: 930
+P108 Urgency: 2 Arrival: 1000
+P103 Urgency: 1 Arrival: 900
+P106 Urgency: 1 Arrival: 1100
+Swaps: 8
+Time: 0.0074 ms
