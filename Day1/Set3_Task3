@@ -1,0 +1,56 @@
+
+package com.day1_Set3;
+import java.util.HashMap;
+public class Task3 {
+    public static void main(String[] args) {
+        String patient[] = {"P101", "P102", "P101", "P101", "P102", "P103"};
+        String slot[] = {"09:00", "09:00", "09:00", "10:00", "09:00", "11:00"};
+        String doctor[] = {"D1", "D2", "D1", "D1", "D2", "D3"};
+        HashMap<String, String> map = new HashMap<>();
+        int count = 0;
+        for (int i = 0; i < patient.length; i++) {
+            String key = patient[i] + "-" + slot[i];
+            if (map.containsKey(key)) {
+                System.out.println("Duplicate Appointment Found");
+                System.out.println("Patient: " + patient[i]);
+                System.out.println("Slot: " + slot[i]);
+                System.out.println("Original Doctor: " + map.get(key));
+                count++;
+            }
+            else {
+                map.put(key, doctor[i]);
+            }
+        }
+        System.out.println("Total Duplicate Appointments: " + count);
+        System.out.println("Time Complexity: O(n) Average");
+        System.out.println("Space Complexity: O(n)");
+    }
+}
+/*
+Explanation:
+
+
+Why HashMap is used:
+A normal list requires checking existing appointments one by one.
+If every appointment is compared with all previous appointments,
+the total time can become O(n^2).
+HashMap provides average O(1) lookup and insertion.
+Therefore, it is more efficient for detecting duplicates in large datasets.
+
+HashMap is a suitable data structure for preventing a patient
+from being booked twice in the same appointment slot.
+*/
+
+
+OUTPUT:
+Duplicate Appointment Found
+Patient: P101
+Slot: 09:00
+Original Doctor: D1
+Duplicate Appointment Found
+Patient: P102
+Slot: 09:00
+Original Doctor: D2
+Total Duplicate Appointments: 2
+Time Complexity: O(n) Average
+Space Complexity: O(n)
