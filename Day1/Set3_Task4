@@ -1,0 +1,122 @@
+
+package com.day1_Set3;
+public class Task4 {
+    static class MyQueue {
+        String queue[] = new String[5];
+        int front = 0, rear = -1, size = 0;
+        void enqueue(String value) {
+            if (size == queue.length) {
+                System.out.println("Queue is full");
+                return;
+            }
+            rear = (rear + 1) % queue.length;
+            queue[rear] = value;
+            size++;
+        }
+        String dequeue() {
+            if (size == 0)
+                return "Queue is empty";
+            String value = queue[front];
+            front = (front + 1) % queue.length;
+            size--;
+            return value;
+        }
+        void display() {
+            for (int i = 0; i < size; i++)
+                System.out.println(queue[(front + i) % queue.length]);
+        }
+    }
+    static class MyStack {
+        String stack[] = new String[5];
+        int top = -1;
+        void push(String value) {
+            if (top == stack.length - 1) {
+                System.out.println("Stack is full");
+                return;
+            }
+            stack[++top] = value;
+        }
+        String pop() {
+            if (top == -1)
+                return "Stack is empty";
+            return stack[top--];
+        }
+        void display() {
+            for (int i = top; i >= 0; i--)
+                System.out.println(stack[i]);
+        }
+    }
+    public static void main(String[] args) {
+        System.out.println("WALK-IN TOKEN QUEUE");
+        MyQueue q = new MyQueue();
+        q.enqueue("TOKEN101");
+        q.enqueue("TOKEN102");
+        q.enqueue("TOKEN103");
+        System.out.println("Waiting Tokens:");
+        q.display();
+        System.out.println("Serving Token: " + q.dequeue());
+        System.out.println("\nRECENT PATIENT STACK");
+        MyStack s = new MyStack();
+        s.push("P101");
+        s.push("P102");
+        s.push("P103");
+        System.out.println("Recently Viewed Patients:");
+        s.display();
+        System.out.println("Last Viewed Patient: " + s.pop());
+        System.out.println("\nQueue Enqueue and Dequeue: O(1)");
+        System.out.println("Stack Push and Pop: O(1)");
+    }
+}
+/*
+Explanation:
+
+Queue:
+Queue follows FIFO (First In First Out).
+The first patient who receives a token is served first.
+enqueue() inserts a new token at the rear.
+dequeue() removes the token from the front.
+The circular Queue uses the modulo operator (%) to reuse
+array positions after elements are removed.
+
+Stack:
+Stack follows LIFO (Last In First Out).
+The most recently viewed patient is removed first.
+push() inserts a patient at the top.
+pop() removes and returns the top patient.
+The top variable keeps track of the latest element.
+
+
+Queue is suitable for managing walk-in patients because
+patients are served in the order in which they arrive.
+Stack is suitable for recent patient history because
+the latest viewed patient is accessed first.
+
+Time Complexity:
+Queue Enqueue: O(1)
+Queue Dequeue: O(1)
+Queue Display: O(n)
+Stack Push: O(1)
+Stack Pop: O(1)
+Stack Display: O(n)
+Queue manages the waiting line of patients, while Stack
+maintains the history of recently viewed patients.
+*/
+
+
+OUTPUT:
+WALK-IN TOKEN QUEUE
+Waiting Tokens:
+TOKEN101
+TOKEN102
+TOKEN103
+Serving Token: TOKEN101
+
+RECENT PATIENT STACK
+Recently Viewed Patients:
+P103
+P102
+P101
+Last Viewed Patient: P103
+
+Queue Enqueue and Dequeue: O(1)
+Stack Push and Pop: O(1)
