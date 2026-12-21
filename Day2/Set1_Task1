@@ -1,0 +1,117 @@
+package com.day2_Set1;
+public class Task1 {
+    static class Node {
+        String data;
+        Node left, right;
+        Node(String data) {
+            this.data = data;
+            left = right = null;
+        }
+    }
+    static Node root = null;
+    static Node insert(Node root, String value) {
+        if (root == null)
+            return new Node(value);
+        if (value.compareTo(root.data) < 0)
+            root.left = insert(root.left, value);
+        else if (value.compareTo(root.data) > 0)
+            root.right = insert(root.right, value);
+        return root;
+    }
+    static boolean search(Node root, String key) {
+        if (root == null)
+            return false;
+        if (root.data.equals(key))
+            return true;
+        if (key.compareTo(root.data) < 0)
+            return search(root.left, key);
+        return search(root.right, key);
+    }
+    static void inorder(Node root) {
+        if (root != null) {
+            inorder(root.left);
+            System.out.print(root.data + " ");
+            inorder(root.right);
+        }
+    }
+    static void preorder(Node root) {
+        if (root != null) {
+            System.out.print(root.data + " ");
+            preorder(root.left);
+            preorder(root.right);
+        }
+    }
+    static void postorder(Node root) {
+        if (root != null) {
+            postorder(root.left);
+            postorder(root.right);
+            System.out.print(root.data + " ");
+        }
+    }
+    public static void main(String[] args) {
+        String categories[] = {
+            "Electronics", "Books", "Clothing", "Beauty",
+            "Furniture", "Groceries", "Appliances", "Sports",
+            "Toys", "Shoes", "Mobiles", "Laptops",
+            "Watches", "Kitchen", "Gaming"
+        };
+        for (int i = 0; i < categories.length; i++)
+            root = insert(root, categories[i]);
+        System.out.println("INORDER TRAVERSAL");
+        inorder(root);
+        System.out.println("\n\nPREORDER TRAVERSAL");
+        preorder(root);
+        System.out.println("\n\nPOSTORDER TRAVERSAL");
+        postorder(root);
+        System.out.println("\n\nSEARCH RESULT");
+        String key = "Mobiles";
+        if (search(root, key))
+            System.out.println(key + " category found");
+        else
+            System.out.println(key + " category not found");
+    }
+}
+/*
+Explanation:
+A Binary Search Tree is a tree data structure in which each node
+contains a value and has a left and right child.
+Values smaller than the current node are inserted into the left side.
+Values greater than the current node are inserted into the right side.
+
+Insertion:
+The insert() method compares the new category with the current node.
+It moves left if the category is smaller and right if it is greater.
+If an empty position is found, a new node is created.
+
+Searching:
+The search() method checks whether the required category exists.
+It moves left or right based on the comparison result.
+
+Tree Traversals:
+Inorder: Left, Root, Right.
+It prints the categories in alphabetical order.
+
+Preorder: Root, Left, Right.
+It prints the root before its child nodes.
+
+Postorder: Left, Right, Root.
+It prints the root after its child nodes.
+
+Time Complexity:
+Insertion: O(log n) average, O(n) worst case.
+Searching: O(log n) average, O(n) worst case.
+Each traversal: O(n).
+
+OUTPUT:
+INORDER TRAVERSAL
+Appliances Beauty Books Clothing Electronics Furniture Gaming Groceries Kitchen Laptops Mobiles Shoes Sports Toys Watches 
+
+PREORDER TRAVERSAL
+Electronics Books Beauty Appliances Clothing Furniture Groceries Gaming Sports Shoes Mobiles Laptops Kitchen Toys Watches 
+
+POSTORDER TRAVERSAL
+Appliances Beauty Clothing Books Gaming Kitchen Laptops Mobiles Shoes Watches Toys Sports Groceries Furniture Electronics 
+
+SEARCH RESULT
+Mobiles category found
+*/
