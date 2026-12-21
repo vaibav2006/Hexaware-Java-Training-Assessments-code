@@ -1,0 +1,81 @@
+
+package com.day2_Set1;
+public class Task5 {
+    public static void main(String[] args) {
+        int amount[] = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120};
+        int target = 130;
+        int left = 0;
+        int right = amount.length - 1;
+        int count = 0;
+        System.out.println("ORDER VALUES");
+        for (int i = 0; i < amount.length; i++)
+            System.out.print(amount[i] + " ");
+        System.out.println("\n\nGIFT CARD VALUE: " + target);
+        System.out.println("\nMATCHING PAIRS");
+        while (left < right) {
+            int sum = amount[left] + amount[right];
+            if (sum == target) {
+                System.out.println(amount[left] + " + " + amount[right] + " = " + target);
+                count++;
+                left++;
+                right--;
+            }
+            else if (sum < target) {
+                left++;
+            }
+            else {
+                right--;
+            }
+        }
+        System.out.println("\nTotal Pairs: " + count);
+    }
+}
+/*
+Explanation:
+This program finds all pairs of order values whose sum equals
+the gift-card value.
+
+Two Pointer Technique:
+Two pointers are used:
+left starts at the beginning of the sorted array.
+right starts at the end of the sorted array.
+
+The program adds the values at both pointer positions.
+
+If the sum equals the target:
+The pair is printed and both pointers move inward.
+
+If the sum is smaller than the target:
+The left pointer moves forward to select a larger value.
+
+If the sum is greater than the target:
+The right pointer moves backward to select a smaller value.
+
+This process continues until both pointers meet.
+
+Why Two Pointers:
+Since the array is already sorted, two pointers can find
+the required pairs without checking every possible combination.
+
+Time Complexity:
+O(n), where n is the number of order values.
+
+Space Complexity:
+O(1), because only two pointers and a few variables are used.
+
+OUTPUT:
+ORDER VALUES
+10 20 30 40 50 60 70 80 90 100 110 120 
+
+GIFT CARD VALUE: 130
+
+MATCHING PAIRS
+10 + 120 = 130
+20 + 110 = 130
+30 + 100 = 130
+40 + 90 = 130
+50 + 80 = 130
+60 + 70 = 130
+
+Total Pairs: 6
+*/
