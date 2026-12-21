@@ -1,0 +1,102 @@
+
+package com.day2_Set1;
+public class Task4 {
+    public static void main(String[] args) {
+        int requests[] = {
+            120, 100, 90, 80, 110, 150,
+            200, 250, 300, 280, 260, 240,
+            220, 210, 230, 250, 270, 290,
+            310, 330, 350, 300, 220, 160
+        };
+        int window = 3;
+        int sum = 0;
+        for (int i = 0; i < window; i++)
+            sum = sum + requests[i];
+        int max = sum;
+        int start = 0;
+        for (int i = window; i < requests.length; i++) {
+            sum = sum + requests[i] - requests[i - window];
+            if (sum > max) {
+                max = sum;
+                start = i - window + 1;
+            }
+        }
+        System.out.println("REQUESTS PER HOUR");
+        for (int i = 0; i < requests.length; i++)
+            System.out.println(i + ":00 - " + requests[i]);
+        System.out.println("\nBUSIEST 3-HOUR WINDOW");
+        System.out.println("Start Time: " + start + ":00");
+        System.out.println("End Time: " + (start + 3) + ":00");
+        System.out.println("Total Requests: " + max);
+    }
+}
+/*
+Explanation:
+This program finds the busiest continuous 3-hour period
+from the requests recorded during 24 hours.
+
+Sliding Window:
+A window of size 3 is used because we need three consecutive hours.
+
+First, the program calculates the total requests in the first
+three hours and stores the result in sum and max.
+
+Then the window moves one hour forward.
+Instead of calculating the complete sum again, the program:
+1. Adds the requests of the new hour.
+2. Subtracts the requests of the hour that left the window.
+
+If the new sum is greater than max, the maximum value and
+the starting position are updated.
+
+Example:
+For the window from 18:00 to 21:00:
+18:00 = 310
+19:00 = 330
+20:00 = 350
+Total = 990 requests.
+
+Why Sliding Window:
+A normal approach recalculates the sum of three hours
+for every possible window.
+Sliding Window reuses the previous sum and performs
+only one addition and one subtraction for each movement.
+
+Time Complexity:
+O(n), where n is the number of hourly records.
+
+Space Complexity:
+O(1), because only a fixed number of variables are used.
+
+OUTPUT:
+REQUESTS PER HOUR
+0:00 - 120
+1:00 - 100
+2:00 - 90
+3:00 - 80
+4:00 - 110
+5:00 - 150
+6:00 - 200
+7:00 - 250
+8:00 - 300
+9:00 - 280
+10:00 - 260
+11:00 - 240
+12:00 - 220
+13:00 - 210
+14:00 - 230
+15:00 - 250
+16:00 - 270
+17:00 - 290
+18:00 - 310
+19:00 - 330
+20:00 - 350
+21:00 - 300
+22:00 - 220
+23:00 - 160
+
+BUSIEST 3-HOUR WINDOW
+Start Time: 18:00
+End Time: 21:00
+Total Requests: 990
+*/
