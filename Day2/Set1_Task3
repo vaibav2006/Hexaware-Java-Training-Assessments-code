@@ -1,0 +1,163 @@
+
+package com.day2_Set1;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.Queue;
+public class Task3 {
+    static class Graph {
+        int vertices;
+        ArrayList<Integer> adj[];
+        Graph(int v) {
+            vertices = v;
+            adj = new ArrayList[v];
+            for (int i = 0; i < v; i++)
+                adj[i] = new ArrayList<>();
+        }
+        void addEdge(int source, int destination) {
+            adj[source].add(destination);
+        }
+        void bfs() {
+            int indegree[] = new int[vertices];
+            for (int i = 0; i < vertices; i++) {
+                for (int j : adj[i])
+                    indegree[j]++;
+            }
+            Queue<Integer> q = new LinkedList<>();
+            for (int i = 0; i < vertices; i++) {
+                if (indegree[i] == 0)
+                    q.add(i);
+            }
+            int count = 0;
+            System.out.print("BFS Deployment Order: ");
+            while (!q.isEmpty()) {
+                int current = q.remove();
+                System.out.print(names[current] + " ");
+                count++;
+                for (int next : adj[current]) {
+                    indegree[next]--;
+                    if (indegree[next] == 0)
+                        q.add(next);
+                }
+            }
+            if (count != vertices)
+                System.out.println("\nCircular dependency detected");
+            else
+                System.out.println();
+        }
+        void dfsVisit(int current, boolean visited[], boolean stack[]) {
+            visited[current] = true;
+            stack[current] = true;
+            for (int next : adj[current]) {
+                if (!visited[next])
+                    dfsVisit(next, visited, stack);
+            }
+            stack[current] = false;
+            dfsOrder.add(current);
+        }
+        ArrayList<Integer> dfsOrder = new ArrayList<>();
+        boolean hasCycle() {
+            boolean visited[] = new boolean[vertices];
+            boolean stack[] = new boolean[vertices];
+            return cycleCheck(0, visited, stack);
+        }
+        boolean cycleCheck(int current, boolean visited[], boolean stack[]) {
+            visited[current] = true;
+            stack[current] = true;
+            for (int next : adj[current]) {
+                if (!visited[next]) {
+                    if (cycleCheck(next, visited, stack))
+                        return true;
+                } else if (stack[next]) {
+                    return true;
+                }
+            }
+            stack[current] = false;
+            return false;
+        }
+        void dfs() {
+            boolean visited[] = new boolean[vertices];
+            for (int i = 0; i < vertices; i++) {
+                if (!visited[i])
+                    dfsVisit(i, visited, new boolean[vertices]);
+            }
+            System.out.print("DFS Deployment Order: ");
+            for (int i = dfsOrder.size() - 1; i >= 0; i--)
+                System.out.print(names[dfsOrder.get(i)] + " ");
+            System.out.println();
+        }
+    }
+    static String names[] = {
+        "Inventory", "Pricing", "Payment", "Cart", "Shipping", "Notification"
+    };
+    public static void main(String[] args) {
+        Graph g = new Graph(6);
+        g.addEdge(0, 1);
+        g.addEdge(1, 3);
+        g.addEdge(2, 3);
+        g.addEdge(3, 4);
+        g.addEdge(3, 5);
+        System.out.println("NORMAL DEPENDENCIES");
+        g.bfs();
+        g.dfs();
+        System.out.println("Circular Dependency: " + g.hasCycle());
+        System.out.println("\nADDING CIRCULAR DEPENDENCY");
+        g.addEdge(4, 0);
+        System.out.println("Circular Dependency: " + g.hasCycle());
+        System.out.println("Deployment using BFS after cycle:");
+        g.bfs();
+    }
+}
+/*
+Explanation:
+A graph consists of vertices and edges.
+In this program, each vertex represents a microservice.
+A directed edge represents a deployment dependency.
+An edge from Inventory to Pricing means Inventory must be
+deployed before Pricing.
+
+BFS Deployment:
+BFS uses a Queue.
+The program calculates the indegree of every vertex.
+Indegree represents the number of incoming dependencies.
+Services with zero indegree are added to the Queue first.
+After a service is processed, the indegree of its dependent
+services is reduced.
+This method produces a valid deployment order.
+
+DFS Deployment:
+DFS visits connected services recursively.
+The completed vertices are stored in a list.
+Printing the list in reverse order produces a topological order.
+
+Circular Dependency Detection:
+The cycleCheck() method uses visited[] and stack[].
+visited[] records services already visited.
+stack[] records services currently in the DFS recursion path.
+If an edge reaches a service already in the recursion path,
+a circular dependency is detected.
+
+The program first checks the normal dependency graph.
+Then it adds an edge from Shipping to Inventory.
+This creates a cycle:
+Inventory -> Pricing -> Cart -> Shipping -> Inventory.
+
+Time Complexity:
+BFS: O(V + E)
+DFS: O(V + E)
+Cycle Detection: O(V + E)
+
+Space Complexity:
+O(V + E) for the graph and traversal data structures.
+
+OUTPUT:
+NORMAL DEPENDENCIES
+BFS Deployment Order: Inventory Payment Pricing Cart Shipping Notification 
+DFS Deployment Order: Payment Inventory Pricing Cart Notification Shipping 
+Circular Dependency: false
+
+ADDING CIRCULAR DEPENDENCY
+Circular Dependency: true
+Deployment using BFS after cycle:
+BFS Deployment Order: Payment 
+Circular dependency detected
+*/
