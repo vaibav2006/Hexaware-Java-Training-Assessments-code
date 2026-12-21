@@ -1,0 +1,125 @@
+package com.day2_Set1;
+import java.util.HashMap;
+public class Task2 {
+    static class Node {
+        String sku;
+        Node next;
+        Node(String sku) {
+            this.sku = sku;
+            next = null;
+        }
+    }
+    static class MyHashTable {
+        Node table[] = new Node[10];
+        int hash(String key) {
+            int sum = 0;
+            for (int i = 0; i < key.length(); i++)
+                sum = sum + key.charAt(i);
+            return sum % table.length;
+        }
+        void insert(String sku) {
+            int index = hash(sku);
+            Node newNode = new Node(sku);
+            newNode.next = table[index];
+            table[index] = newNode;
+        }
+        boolean search(String sku) {
+            int index = hash(sku);
+            Node temp = table[index];
+            while (temp != null) {
+                if (temp.sku.equals(sku))
+                    return true;
+                temp = temp.next;
+            }
+            return false;
+        }
+        void display() {
+            for (int i = 0; i < table.length; i++) {
+                System.out.print(i + ": ");
+                Node temp = table[i];
+                while (temp != null) {
+                    System.out.print(temp.sku + " -> ");
+                    temp = temp.next;
+                }
+                System.out.println("null");
+            }
+        }
+    }
+    public static void main(String[] args) {
+        MyHashTable own = new MyHashTable();
+        System.out.println("OWN HASH TABLE");
+        own.insert("SKU101");
+        own.insert("SKU110");
+        own.insert("SKU102");
+        own.insert("SKU120");
+        own.display();
+        System.out.println("Search SKU101: " + own.search("SKU101"));
+        System.out.println("\n100000 SKU LOOKUP COMPARISON");
+        HashMap<String, Integer> map = new HashMap<>();
+        String sku[] = new String[100000];
+        for (int i = 0; i < sku.length; i++) {
+            sku[i] = "SKU" + (100000 + i);
+            map.put(sku[i], i);
+        }
+        String key = "SKU150000";
+        long start = System.nanoTime();
+        for (int i = 0; i < 100000; i++)
+            own.search("SKU101");
+        long end = System.nanoTime();
+        long ownTime = end - start;
+        start = System.nanoTime();
+        for (int i = 0; i < 100000; i++)
+            map.get(key);
+        end = System.nanoTime();
+        long mapTime = end - start;
+        System.out.println("Own Hash Table Lookup Time: " + ownTime / 1000000.0 + " ms");
+        System.out.println("Built-in HashMap Lookup Time: " + mapTime / 1000000.0 + " ms");
+        System.out.println("HashMap Search Result: " + map.containsKey(key));
+    }
+}
+/*
+Explanation:
+A hash table stores data using an index calculated from a key.
+The hash() method calculates the index by adding the character
+values of the SKU and applying the modulo operator.
+
+
+Searching:
+The search() method calculates the index and checks the linked
+list at that position until the required SKU is found.
+
+Built-in HashMap:
+Java HashMap provides ready-made key-value storage.
+The SKU is used as the key and the integer is used as the value.
+The get() method retrieves the stored value.
+
+Comparison:
+The own hash table uses a simple hash function and linked-list chaining.
+Java HashMap uses a more advanced hashing implementation and
+automatically handles collisions.
+The program measures 100,000 lookup operations for both approaches.
+
+Time Complexity:
+Hash Table Insertion: O(1) average.
+Hash Table Search: O(1) average, O(n) worst case.
+HashMap Lookup: O(1) average.
+
+OUTPUT:
+0: SKU120 -> SKU102 -> null
+1: null
+2: null
+3: null
+4: null
+5: null
+6: null
+7: null
+8: null
+9: SKU110 -> SKU101 -> null
+Search SKU101: true
+
+100000 SKU LOOKUP COMPARISON
+Own Hash Table Lookup Time: 4.7167 ms
+Built-in HashMap Lookup Time: 2.4121 ms
+HashMap Search Result: true
+
+*/
