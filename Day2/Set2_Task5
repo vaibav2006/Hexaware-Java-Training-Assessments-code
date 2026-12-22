@@ -1,0 +1,68 @@
+
+package com.day2_Set2;
+public class Task5 {
+    static void merge(String a[], String b[]) {
+        String result[] = new String[a.length + b.length];
+        int i = 0, j = 0, k = 0;
+        while (i < a.length && j < b.length) {
+            if (a[i].compareTo(b[j]) <= 0)
+                result[k++] = a[i++];
+            else
+                result[k++] = b[j++];
+        }
+        while (i < a.length)
+            result[k++] = a[i++];
+        while (j < b.length)
+            result[k++] = b[j++];
+        System.out.println("MERGED CLAIM LIST:");
+        for (String id : result)
+            System.out.print(id + " ");
+        System.out.println();
+    }
+    public static void main(String[] args) {
+        String office1[] = {"CL101", "CL103", "CL105", "CL108"};
+        String office2[] = {"CL102", "CL104", "CL106", "CL109"};
+        System.out.println("REGIONAL OFFICE 1:");
+        for (String id : office1)
+            System.out.print(id + " ");
+        System.out.println("\nREGIONAL OFFICE 2:");
+        for (String id : office2)
+            System.out.print(id + " ");
+        System.out.println();
+        merge(office1, office2);
+        System.out.println("\nDUPLICATE CLAIM TEST:");
+        String duplicate1[] = {"CL101", "CL103"};
+        String duplicate2[] = {"CL101", "CL102"};
+        merge(duplicate1, duplicate2);
+        System.out.println("\nEMPTY INPUT TEST:");
+        String empty[] = {};
+        merge(empty, empty);
+    }
+}
+/*
+Explanation:
+Both regional claim lists are already sorted in ascending order.
+The i pointer tracks the first regional list, and the j pointer tracks the second list.
+The smaller current claim ID is copied into the result array, and its pointer moves forward.
+When one list is completely processed, the remaining elements of the other list are copied.
+This merges the lists without sorting them again.
+Duplicate claim IDs are retained because merging combines the two lists; it does not remove duplicates.
+The time complexity is O(n + m), where n and m are the sizes of the two lists.
+The result array requires O(n + m) extra space.
+
+OUTPUT:
+REGIONAL OFFICE 1:
+CL101 CL103 CL105 CL108 
+REGIONAL OFFICE 2:
+CL102 CL104 CL106 CL109 
+MERGED CLAIM LIST:
+CL101 CL102 CL103 CL104 CL105 CL106 CL108 CL109 
+
+DUPLICATE CLAIM TEST:
+MERGED CLAIM LIST:
+CL101 CL101 CL102 CL103 
+
+EMPTY INPUT TEST:
+MERGED CLAIM LIST:
+
+*/
