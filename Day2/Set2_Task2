@@ -1,1 +1,77 @@
 
+package com.day2_Set2;
+class Claim {
+    String policy;
+    String date;
+    Claim next;
+    Claim(String policy, String date) {
+        this.policy = policy;
+        this.date = date;
+    }
+}
+class ClaimHashTable {
+    Claim table[];
+    ClaimHashTable(int size) {
+        table = new Claim[size];
+    }
+    int hash(String key) {
+        return Math.floorMod(key.hashCode(), table.length);
+    }
+    String normalize(String policy) {
+        return policy.replaceAll("\\s+", "").toUpperCase();
+    }
+    void addClaim(String policy, String date) {
+        String key = normalize(policy) + "|" + date;
+        int index = hash(key);
+        Claim temp = table[index];
+        while (temp != null) {
+            String oldKey = normalize(temp.policy) + "|" + temp.date;
+            if (oldKey.equals(key)) {
+                System.out.println("Duplicate claim found: " + policy + " on " + date);
+                return;
+            }
+            temp = temp.next;
+        }
+        Claim newClaim = new Claim(policy, date);
+        newClaim.next = table[index];
+        table[index] = newClaim;
+        System.out.println("Claim added: " + policy + " on " + date);
+    }
+}
+public class Task2 {
+    public static void main(String[] args) {
+        ClaimHashTable ht = new ClaimHashTable(5);
+        ht.addClaim("POLICY 101", "2026-12-10");
+        ht.addClaim("policy101", "2026-12-10");
+        ht.addClaim("POLICY 202", "2026-12-11");
+        ht.addClaim(" POLICY 202 ", "2026-12-11");
+        ht.addClaim("POLICY 303", "2026-12-12");
+        System.out.println("\nEMPTY INPUT TEST:");
+        ClaimHashTable empty = new ClaimHashTable(5);
+        System.out.println("Empty hash table created successfully.");
+    }
+}
+/*
+Explanation:
+The policy number is normalized by removing spaces and converting all letters to uppercase.
+The normalized policy number and incident date are combined to form the hash key.
+If the same key is already present, the claim is identified as a duplicate.
+The hash function calculates an array index for the key.
+Different keys can produce the same index. This is called a hash collision.
+Collisions are handled using separate chaining. Each array position stores a linked list
+of claims, so multiple different keys can be stored at the same index.
+The linked list is checked using equals() to distinguish actual duplicate claims from
+different claims that happen to have the same hash index.
+Average insertion and duplicate checking take O(1) time when collisions are limited.
+In the worst case, they can take O(n) time.
+
+OUTPUT:
+Claim added: POLICY 101 on 2026-12-10
+Duplicate claim found: policy101 on 2026-12-10
+Claim added: POLICY 202 on 2026-12-11
+Duplicate claim found:  POLICY 202  on 2026-12-11
+Claim added: POLICY 303 on 2026-12-12
+
+EMPTY INPUT TEST:
+Empty hash table created successfully.
+*/
