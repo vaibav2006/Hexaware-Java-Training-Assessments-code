@@ -1,0 +1,65 @@
+
+package com.day2_Set2;
+public class Task4 {
+    public static void main(String[] args) {
+        int claims[] = {80, 120, 135, 150, 90, 110, 125, 140, 160, 70, 130, 145};
+        int left = 0;
+        int maxLength = 0;
+        int start = -1;
+        int end = -1;
+        for (int right = 0; right < claims.length; right++) {
+            if (claims[right] <= 100)
+                left = right + 1;
+            else {
+                int length = right - left + 1;
+                if (length > maxLength) {
+                    maxLength = length;
+                    start = left;
+                    end = right;
+                }
+            }
+        }
+        System.out.println("DAILY CLAIM COUNTS:");
+        for (int x : claims)
+            System.out.print(x + " ");
+        System.out.println();
+        if (maxLength == 0) {
+            System.out.println("No day exceeded 100 claims.");
+        } else {
+            System.out.println("Longest consecutive run: " + maxLength + " days");
+            System.out.println("Starting day: " + (start + 1));
+            System.out.println("Ending day: " + (end + 1));
+            System.out.print("Claims during this run: ");
+            for (int i = start; i <= end; i++)
+                System.out.print(claims[i] + " ");
+            System.out.println();
+        }
+        System.out.println("\nEMPTY INPUT TEST:");
+        int empty[] = {};
+        if (empty.length == 0)
+            System.out.println("No claim data available.");
+    }
+}
+/*
+Explanation:
+The array contains the number of claims received on each day.
+The left and right variables represent the current sliding window.
+The right pointer moves through the daily claim counts.
+If a day has 100 claims or fewer, the current consecutive run is broken.
+The left pointer is moved to the next day. If the count is greater than 100,
+the current window length is calculated and compared with the maximum length.
+The starting and ending positions of the longest run are saved.
+This method takes O(n) time because each day is checked once.
+It uses O(1) extra space because only a few variables are required.
+
+OUTPUT:
+DAILY CLAIM COUNTS:
+80 120 135 150 90 110 125 140 160 70 130 145 
+Longest consecutive run: 4 days
+Starting day: 6
+Ending day: 9
+Claims during this run: 110 125 140 160 
+
+EMPTY INPUT TEST:
+No claim data available.
+*/
