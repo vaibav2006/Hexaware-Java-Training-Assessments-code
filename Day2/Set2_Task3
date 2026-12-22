@@ -1,0 +1,124 @@
+
+package com.day2_Set2;
+import java.util.*;
+public class Task3 {
+    static class Graph {
+        int vertices;
+        ArrayList<Integer> graph[];
+        Graph(int v) {
+            vertices = v;
+            graph = new ArrayList[v];
+            for (int i = 0; i < v; i++)
+                graph[i] = new ArrayList<Integer>();
+        }
+        void addEdge(int source, int destination) {
+            graph[source].add(destination);
+        }
+        void bfs(int start, int end) {
+            boolean visited[] = new boolean[vertices];
+            int parent[] = new int[vertices];
+            Arrays.fill(parent, -1);
+            Queue<Integer> q = new LinkedList<Integer>();
+            visited[start] = true;
+            q.add(start);
+            while (!q.isEmpty()) {
+                int current = q.poll();
+                if (current == end)
+                    break;
+                for (int next : graph[current]) {
+                    if (!visited[next]) {
+                        visited[next] = true;
+                        parent[next] = current;
+                        q.add(next);
+                    }
+                }
+            }
+            if (!visited[end]) {
+                System.out.println("No path found.");
+                return;
+            }
+            ArrayList<Integer> path = new ArrayList<Integer>();
+            int current = end;
+            while (current != -1) {
+                path.add(current);
+                current = parent[current];
+            }
+            Collections.reverse(path);
+            System.out.print("Shortest path: ");
+            for (int i = 0; i < path.size(); i++) {
+                System.out.print(path.get(i));
+                if (i < path.size() - 1)
+                    System.out.print(" -> ");
+            }
+            System.out.println();
+            System.out.println("Number of stages: " + path.size());
+        }
+        boolean dfsCycle(int current, boolean visited[], boolean active[]) {
+            visited[current] = true;
+            active[current] = true;
+            for (int next : graph[current]) {
+                if (!visited[next]) {
+                    if (dfsCycle(next, visited, active))
+                        return true;
+                } else if (active[next]) {
+                    return true;
+                }
+            }
+            active[current] = false;
+            return false;
+        }
+        boolean hasCycle() {
+            boolean visited[] = new boolean[vertices];
+            boolean active[] = new boolean[vertices];
+            for (int i = 0; i < vertices; i++) {
+                if (!visited[i] && dfsCycle(i, visited, active))
+                    return true;
+            }
+            return false;
+        }
+    }
+    public static void main(String[] args) {
+        String stages[] = {"Registration", "Assessment", "Surveyor", "Settlement"};
+        Graph g = new Graph(4);
+        g.addEdge(0, 1);
+        g.addEdge(1, 2);
+        g.addEdge(2, 3);
+        System.out.println("APPROVAL STAGES:");
+        for (int i = 0; i < stages.length; i++)
+            System.out.println(i + " - " + stages[i]);
+        System.out.println("\nBFS SHORTEST PATH:");
+        g.bfs(0, 3);
+        System.out.println("\nDFS CYCLE DETECTION:");
+        System.out.println("Cycle before adding loop: " + g.hasCycle());
+        g.addEdge(3, 1);
+        System.out.println("Cycle after adding loop: " + g.hasCycle());
+        System.out.println("\nEMPTY GRAPH TEST:");
+        Graph empty = new Graph(0);
+        System.out.println("Cycle in empty graph: " + empty.hasCycle());
+    }
+}
+/*
+Explanation:
+Each approval stage is represented by a vertex. A directed edge represents movement
+from one approval stage to another.
+BFS uses a queue to visit nearby vertices first. It finds the shortest path in terms
+of the number of edges when all edges have equal cost.
+
+OUTPUT:
+APPROVAL STAGES:
+0 - Registration
+1 - Assessment
+2 - Surveyor
+3 - Settlement
+
+BFS SHORTEST PATH:
+Shortest path: 0 -> 1 -> 2 -> 3
+Number of stages: 4
+
+DFS CYCLE DETECTION:
+Cycle before adding loop: false
+Cycle after adding loop: true
+
+EMPTY GRAPH TEST:
+Cycle in empty graph: false
+*/
