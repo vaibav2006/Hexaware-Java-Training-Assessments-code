@@ -1,0 +1,56 @@
+
+package com.day2_Set3;
+import java.util.HashMap;
+import java.util.HashSet;
+public class Task2 {
+    static HashMap<String, HashSet<String>> scans = new HashMap<String, HashSet<String>>();
+    static void scanParcel(String tracking, String hub) {
+        if (!scans.containsKey(tracking))
+            scans.put(tracking, new HashSet<String>());
+        HashSet<String> hubs = scans.get(tracking);
+        if (hubs.contains(hub)) {
+            System.out.println("Duplicate scan: " + tracking + " at " + hub);
+        } else {
+            hubs.add(hub);
+            System.out.println("Scan recorded: " + tracking + " at " + hub);
+        }
+    }
+    public static void main(String[] args) {
+        scanParcel("TRK101", "HUB01");
+        scanParcel("TRK102", "HUB02");
+        scanParcel("TRK101", "HUB01");
+        scanParcel("TRK101", "HUB03");
+        scanParcel("TRK102", "HUB02");
+        System.out.println("\nTRACKING NUMBER LOOKUP:");
+        if (scans.containsKey("TRK101"))
+            System.out.println("TRK101 scanned at: " + scans.get("TRK101"));
+        else
+            System.out.println("Tracking number not found.");
+        System.out.println("\nEMPTY INPUT TEST:");
+        HashMap<String, HashSet<String>> empty = new HashMap<String, HashSet<String>>();
+        System.out.println("Empty lookup: " + empty.get("TRK999"));
+    }
+}
+/*
+Explanation:
+A HashMap stores each parcel tracking number as a key.
+The value is a HashSet containing all hubs where that parcel has been scanned.
+Before recording a scan, the program checks whether the hub is already in the set.
+If it is already present, the parcel has been scanned twice at the same hub.
+If it is not present, the hub is added to the set.
+The worst-case operation can take O(n) time due to hash collisions.
+The total space required is O(n), based on the number of tracking numbers and scan records.
+
+OUTPUT:
+Scan recorded: TRK101 at HUB01
+Scan recorded: TRK102 at HUB02
+Duplicate scan: TRK101 at HUB01
+Scan recorded: TRK101 at HUB03
+Duplicate scan: TRK102 at HUB02
+
+TRACKING NUMBER LOOKUP:
+TRK101 scanned at: [HUB03, HUB01]
+
+EMPTY INPUT TEST:
+Empty lookup: null
+*/
