@@ -1,0 +1,127 @@
+
+package com.day2_Set3;
+class Node {
+    String code;
+    Node left, right;
+    Node(String code) {
+        this.code = code;
+    }
+}
+public class Task1 {
+    static Node root;
+    static Node insert(Node root, String code) {
+        if (root == null)
+            return new Node(code);
+        if (code.compareTo(root.code) < 0)
+            root.left = insert(root.left, code);
+        else if (code.compareTo(root.code) > 0)
+            root.right = insert(root.right, code);
+        return root;
+    }
+    static boolean search(Node root, String code) {
+        if (root == null)
+            return false;
+        if (root.code.equals(code))
+            return true;
+        if (code.compareTo(root.code) < 0)
+            return search(root.left, code);
+        return search(root.right, code);
+    }
+    static void inorder(Node root) {
+        if (root != null) {
+            inorder(root.left);
+            System.out.print(root.code + " ");
+            inorder(root.right);
+        }
+    }
+    static void preorder(Node root) {
+        if (root != null) {
+            System.out.print(root.code + " ");
+            preorder(root.left);
+            preorder(root.right);
+        }
+    }
+    static void postorder(Node root) {
+        if (root != null) {
+            postorder(root.left);
+            postorder(root.right);
+            System.out.print(root.code + " ");
+        }
+    }
+    static int height(Node root) {
+        if (root == null)
+            return 0;
+        int left = height(root.left);
+        int right = height(root.right);
+        if (left > right)
+            return left + 1;
+        return right + 1;
+    }
+    public static void main(String[] args) {
+        String hubs[] = {"HUB50", "HUB30", "HUB70", "HUB20", "HUB40", "HUB60", "HUB80"};
+        for (String code : hubs)
+            root = insert(root, code);
+        System.out.println("INORDER:");
+        inorder(root);
+        System.out.println("\nPREORDER:");
+        preorder(root);
+        System.out.println("\nPOSTORDER:");
+        postorder(root);
+        System.out.println("\n\nSEARCH HUB40: " + search(root, "HUB40"));
+        System.out.println("SEARCH HUB90: " + search(root, "HUB90"));
+        System.out.println("TREE HEIGHT IN LEVELS: " + height(root));
+        System.out.println("TREE HEIGHT IN EDGES: " + (height(root) - 1));
+        System.out.println("\nEMPTY TREE SEARCH: " + search(null, "HUB10"));
+        System.out.println("EMPTY TREE HEIGHT: " + height(null));
+        Node sortedRoot = null;
+        String sorted[] = {"HUB10", "HUB20", "HUB30", "HUB40", "HUB50"};
+        for (String code : sorted)
+            sortedRoot = insert(sortedRoot, code);
+        System.out.println("HEIGHT WITH SORTED INPUT (LEVELS): " + height(sortedRoot));
+    }
+}
+/*
+Explanation:
+A Binary Search Tree stores smaller hub codes on the left and larger hub codes on the right.
+The insert method places each hub code in its correct position. Duplicate hub codes are ignored.
+The search method checks whether a hub code is present.
+Inorder traversal visits left, root and right. Preorder visits root, left and right.
+Postorder visits left, right and root.
+The height method returns the number of levels in the tree. For the given insertion order,
+the tree has 3 levels and 2 edges in its longest root-to-leaf path.
+If sorted hub codes are inserted, each new code may become the right child of the previous code.
+This creates a skewed tree. Searching and insertion can then take O(n) time instead of O(log n).
+Average BST insertion and searching are O(log n). Worst case is O(n).
+
+Graph diagram:
+
+                 HUB0
+                /    \
+              HUB1   HUB2
+             /   \   /   \
+           HUB3  HUB4   HUB5
+             \   /  \     /
+              HUB6   HUB7
+              \   /  \
+              HUB8  HUB9
+                \   /
+                 HUB9
+
+
+OUTPUT:
+INORDER:
+HUB20 HUB30 HUB40 HUB50 HUB60 HUB70 HUB80 
+PREORDER:
+HUB50 HUB30 HUB20 HUB40 HUB70 HUB60 HUB80 
+POSTORDER:
+HUB20 HUB40 HUB30 HUB60 HUB80 HUB70 HUB50 
+
+SEARCH HUB40: true
+SEARCH HUB90: false
+TREE HEIGHT IN LEVELS: 3
+TREE HEIGHT IN EDGES: 2
+
+EMPTY TREE SEARCH: false
+EMPTY TREE HEIGHT: 0
+HEIGHT WITH SORTED INPUT (LEVELS): 5
+*/
