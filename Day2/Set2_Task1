@@ -1,0 +1,89 @@
+
+package com.day2_Set2;
+class Node {
+    String id;
+    Node left, right;
+    Node(String id) {
+        this.id = id;
+    }
+}
+public class Task1 {
+    static Node root;
+    static Node insert(Node root, String id) {
+        if (root == null)
+            return new Node(id);
+        if (id.compareTo(root.id) < 0)
+            root.left = insert(root.left, id);
+        else if (id.compareTo(root.id) > 0)
+            root.right = insert(root.right, id);
+        return root;
+    }
+    static boolean search(Node root, String id) {
+        if (root == null)
+            return false;
+        if (root.id.equals(id))
+            return true;
+        if (id.compareTo(root.id) < 0)
+            return search(root.left, id);
+        return search(root.right, id);
+    }
+    static void inorder(Node root) {
+        if (root != null) {
+            inorder(root.left);
+            System.out.print(root.id + " ");
+            inorder(root.right);
+        }
+    }
+    static void preorder(Node root) {
+        if (root != null) {
+            System.out.print(root.id + " ");
+            preorder(root.left);
+            preorder(root.right);
+        }
+    }
+    static void postorder(Node root) {
+        if (root != null) {
+            postorder(root.left);
+            postorder(root.right);
+            System.out.print(root.id + " ");
+        }
+    }
+    public static void main(String[] args) {
+        String claims[] = {"CL105", "CL102", "CL108", "CL101", "CL104", "CL107", "CL110"};
+        for (String id : claims)
+            root = insert(root, id);
+        root = insert(root, "CL105");
+        System.out.println("INORDER TRAVERSAL:");
+        inorder(root);
+        System.out.println("\nPREORDER TRAVERSAL:");
+        preorder(root);
+        System.out.println("\nPOSTORDER TRAVERSAL:");
+        postorder(root);
+        System.out.println("\n\nSEARCH CL104: " + search(root, "CL104"));
+        System.out.println("SEARCH CL120: " + search(root, "CL120"));
+        System.out.println("EMPTY TREE SEARCH: " + search(null, "CL101"));
+    }
+}
+/*
+Explanation:
+A Binary Search Tree stores smaller claim IDs on the left and larger claim IDs on the right.
+The insert method adds a new claim ID in its correct position. If the claim ID already exists,
+it is not inserted again.
+The search method checks whether a claim ID is present in the tree.
+Inorder traversal visits left, root and right, so it displays claim IDs in sorted ascending order.
+Preorder visits root, left and right. Postorder visits left, right and root.
+Average insertion and searching complexity is O(log n), but it can become O(n) if the tree is
+skewed. Each traversal takes O(n) time.
+
+OUTPUT:
+INORDER TRAVERSAL:
+CL101 CL102 CL104 CL105 CL107 CL108 CL110 
+PREORDER TRAVERSAL:
+CL105 CL102 CL101 CL104 CL108 CL107 CL110 
+POSTORDER TRAVERSAL:
+CL101 CL104 CL102 CL107 CL110 CL108 CL105 
+
+SEARCH CL104: true
+SEARCH CL120: false
+EMPTY TREE SEARCH: false
+*/
