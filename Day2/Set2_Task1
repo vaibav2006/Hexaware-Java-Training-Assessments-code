@@ -75,6 +75,8 @@ Preorder visits root, left and right. Postorder visits left, right and root.
 Average insertion and searching complexity is O(log n), but it can become O(n) if the tree is
 skewed. Each traversal takes O(n) time.
 
+Duplicate test: CL105 is inserted twice, but it appears only once in the tree.
+
 OUTPUT:
 INORDER TRAVERSAL:
 CL101 CL102 CL104 CL105 CL107 CL108 CL110 
