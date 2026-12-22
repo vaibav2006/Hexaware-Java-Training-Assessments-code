@@ -1,0 +1,131 @@
+
+package com.day2_Set3;
+import java.util.*;
+public class Task3 {
+    static class Graph {
+        int vertices;
+        ArrayList<Integer> adj[];
+        Graph(int v) {
+            vertices = v;
+            adj = new ArrayList[v];
+            for (int i = 0; i < v; i++)
+                adj[i] = new ArrayList<Integer>();
+        }
+        void addEdge(int source, int destination) {
+            adj[source].add(destination);
+        }
+        void bfs(int start, int end) {
+            boolean visited[] = new boolean[vertices];
+            int parent[] = new int[vertices];
+            Arrays.fill(parent, -1);
+            Queue<Integer> q = new LinkedList<Integer>();
+            visited[start] = true;
+            q.add(start);
+            while (!q.isEmpty()) {
+                int current = q.poll();
+                if (current == end)
+                    break;
+                for (int next : adj[current]) {
+                    if (!visited[next]) {
+                        visited[next] = true;
+                        parent[next] = current;
+                        q.add(next);
+                    }
+                }
+            }
+            if (!visited[end]) {
+                System.out.println("No route available.");
+                return;
+            }
+            ArrayList<Integer> path = new ArrayList<Integer>();
+            int current = end;
+            while (current != -1) {
+                path.add(current);
+                current = parent[current];
+            }
+            Collections.reverse(path);
+            System.out.print("Shortest route: ");
+            for (int i = 0; i < path.size(); i++) {
+                System.out.print("HUB" + path.get(i));
+                if (i < path.size() - 1)
+                    System.out.print(" -> ");
+            }
+            System.out.println();
+            System.out.println("Number of hops: " + (path.size() - 1));
+        }
+        void dfs(int current, boolean visited[]) {
+            visited[current] = true;
+            System.out.print("HUB" + current + " ");
+            for (int next : adj[current]) {
+                if (!visited[next])
+                    dfs(next, visited);
+            }
+        }
+        void reachable(int start) {
+            boolean visited[] = new boolean[vertices];
+            System.out.print("Reachable hubs from central depot: ");
+            dfs(start, visited);
+            System.out.println();
+        }
+    }
+    public static void main(String[] args) {
+        Graph g = new Graph(10);
+        g.addEdge(0, 1);
+        g.addEdge(0, 2);
+        g.addEdge(1, 3);
+        g.addEdge(1, 4);
+        g.addEdge(2, 4);
+        g.addEdge(2, 5);
+        g.addEdge(3, 6);
+        g.addEdge(4, 6);
+        g.addEdge(4, 7);
+        g.addEdge(5, 7);
+        g.addEdge(6, 8);
+        g.addEdge(7, 8);
+        g.addEdge(7, 9);
+        g.addEdge(8, 9);
+        System.out.println("ADJACENCY LIST:");
+        for (int i = 0; i < 10; i++) {
+            System.out.print("HUB" + i + " -> ");
+            for (int next : g.adj[i])
+                System.out.print("HUB" + next + " ");
+            System.out.println();
+        }
+        System.out.println("\nBFS ROUTE FROM HUB0 TO HUB9:");
+        g.bfs(0, 9);
+        System.out.println("\nDFS REACHABILITY FROM HUB0:");
+        g.reachable(0);
+        System.out.println("\nEMPTY GRAPH TEST:");
+        Graph empty = new Graph(0);
+        System.out.println("Empty graph created with " + empty.vertices + " hubs.");
+    }
+}
+/*
+Explanation:
+An adjacency list efficiently stores direct routes without creating a full 10 × 10 matrix.
+BFS is appropriate for minimum-hop routing because all routes have equal weight. 
+DFS is appropriate for exploring all reachable hubs.
+
+OUTPUT:
+ADJACENCY LIST:
+HUB0 -> HUB1 HUB2 
+HUB1 -> HUB3 HUB4 
+HUB2 -> HUB4 HUB5 
+HUB3 -> HUB6 
+HUB4 -> HUB6 HUB7 
+HUB5 -> HUB7 
+HUB6 -> HUB8 
+HUB7 -> HUB8 HUB9 
+HUB8 -> HUB9 
+HUB9 -> 
+
+BFS ROUTE FROM HUB0 TO HUB9:
+Shortest route: HUB0 -> HUB1 -> HUB4 -> HUB7 -> HUB9
+Number of hops: 4
+
+DFS REACHABILITY FROM HUB0:
+Reachable hubs from central depot: HUB0 HUB1 HUB3 HUB6 HUB8 HUB9 HUB4 HUB7 HUB2 HUB5 
+
+EMPTY GRAPH TEST:
+Empty graph created with 0 hubs.
+*/
