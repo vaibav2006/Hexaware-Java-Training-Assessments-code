@@ -1,0 +1,63 @@
+
+package com.day2_Set3;
+public class Task4 {
+    public static void main(String[] args) {
+        int parcels[] = {40, 50, 60, 70, 90, 100, 110, 80, 60, 50, 75, 85};
+        int window = 4;
+        if (parcels.length < window) {
+            System.out.println("Not enough hourly data.");
+            return;
+        }
+        int sum = 0;
+        for (int i = 0; i < window; i++)
+            sum = sum + parcels[i];
+        int maxSum = sum;
+        int start = 0;
+        for (int i = window; i < parcels.length; i++) {
+            sum = sum + parcels[i] - parcels[i - window];
+            if (sum > maxSum) {
+                maxSum = sum;
+                start = i - window + 1;
+            }
+        }
+        double average = (double) maxSum / window;
+        System.out.println("HOURLY PARCEL COUNTS:");
+        for (int x : parcels)
+            System.out.print(x + " ");
+        System.out.println("\nWINDOW SIZE: " + window + " hours");
+        System.out.println("HIGHEST AVERAGE WINDOW:");
+        System.out.println("Starting hour: " + start);
+        System.out.println("Ending hour: " + (start + window - 1));
+        System.out.println("Total parcels: " + maxSum);
+        System.out.println("Highest average: " + average);
+        System.out.println("\nEMPTY INPUT TEST:");
+        int empty[] = {};
+        if (empty.length < window)
+            System.out.println("Not enough hourly data.");
+    }
+}
+/*
+Explanation:
+The sliding window is used to find the continuous 4-hour period with the highest average.
+First, the program calculates the sum of the first four hours.
+Then the window moves one hour at a time. The outgoing hour is subtracted and the
+new incoming hour is added. This avoids calculating the full sum again for every window.
+Since every window contains exactly four hours, the window with the largest sum
+also has the highest average.
+The average is calculated by dividing the maximum sum by four.
+The time complexity is O(n), because each hourly value is processed once.
+The extra space complexity is O(1).
+
+OUTPUT:
+HOURLY PARCEL COUNTS:
+40 50 60 70 90 100 110 80 60 50 75 85 
+WINDOW SIZE: 4 hours
+HIGHEST AVERAGE WINDOW:
+Starting hour: 4
+Ending hour: 7
+Total parcels: 380
+Highest average: 95.0
+
+EMPTY INPUT TEST:
+Not enough hourly data.
+*/
