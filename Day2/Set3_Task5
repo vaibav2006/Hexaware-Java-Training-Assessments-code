@@ -1,0 +1,56 @@
+
+package com.day2_Set3;
+public class Task5 {
+    static boolean isPalindrome(String route) {
+        String hubs[] = route.trim().split("[\\s,;<>-]+");
+        int left = 0;
+        int right = hubs.length - 1;
+        while (left < right) {
+            if (!hubs[left].equalsIgnoreCase(hubs[right]))
+                return false;
+            left++;
+            right--;
+        }
+        return true;
+    }
+    public static void main(String[] args) {
+        String route1 = "HUB01 -> HUB02 -> HUB03 -> HUB02 -> HUB01";
+        String route2 = "HUB01 -> HUB02 -> HUB03";
+        String route3 = "hub01, HUB02, hub01";
+        System.out.println("ROUTE 1: " + route1);
+        System.out.println("Palindrome: " + isPalindrome(route1));
+        System.out.println("\nROUTE 2: " + route2);
+        System.out.println("Palindrome: " + isPalindrome(route2));
+        System.out.println("\nROUTE 3: " + route3);
+        System.out.println("Palindrome: " + isPalindrome(route3));
+        System.out.println("\nEMPTY INPUT TEST:");
+        System.out.println("Palindrome: " + isPalindrome(""));
+    }
+}
+/*
+Explanation:
+The route description is divided into individual hub codes using separators such as
+spaces, commas, hyphens and arrows.
+The left pointer starts at the first hub and the right pointer starts at the last hub.
+Both hub codes are compared without considering uppercase or lowercase letters.
+If they are different, the route is not a palindrome.
+If they match, the left pointer moves forward and the right pointer moves backward.
+If all pairs match, the route is a palindrome.
+Two pointers avoid the need to create a reversed copy of the hub list.
+The time complexity is O(n), and the extra space used for the hub array is O(n).
+Two pointers compare hub codes from opposite ends. 
+This checks the palindrome condition without reversing the route.
+
+OUTPUT:
+ROUTE 1: HUB01 -> HUB02 -> HUB03 -> HUB02 -> HUB01
+Palindrome: true
+
+ROUTE 2: HUB01 -> HUB02 -> HUB03
+Palindrome: false
+
+ROUTE 3: hub01, HUB02, hub01
+Palindrome: true
+
+EMPTY INPUT TEST:
+Palindrome: true
+*/
