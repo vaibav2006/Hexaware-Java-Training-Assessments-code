@@ -268,7 +268,7 @@ OUTPUT - PRODUCTS BELOW CATEGORY AVERAGE STOCK
 +------------+--------------+---------------+----------------+
 | product_id | product_name | category_name | stock_quantity |
 +------------+--------------+---------------+----------------+
-|          2 | Keyboard     | Accessories   |             14 |
+|          3 | USB Hub      | Accessories   |             10 |
 |          4 | Monitor      | Electronics   |              8 |
 |          6 | Laptop       | Electronics   |              5 |
 +------------+--------------+---------------+----------------+
