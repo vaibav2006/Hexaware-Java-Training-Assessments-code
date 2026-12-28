@@ -67,18 +67,15 @@ VALUES
 (101, 4, 1, 8000.00),
 (101, 5, 3, 2500.00),
 (101, 6, 1, 50000.00),
-
 (102, 3, 5, 700.00),
-
 (103, 1, 6, 500.00),
 (103, 2, 3, 1000.00),
 (103, 3, 2, 700.00),
 (103, 4, 2, 8000.00),
-
 (104, 5, 4, 2500.00),
 (104, 6, 1, 50000.00);
 
--- TASK 1: Create a transaction to reserve stock and place an order
+-- TASK 1: Reserve stock and place an order
 
 DELIMITER //
 
@@ -93,6 +90,7 @@ CREATE PROCEDURE reserve_order(
 BEGIN
     DECLARE v_price1 DECIMAL(10,2);
     DECLARE v_price2 DECIMAL(10,2);
+    DECLARE v_count INT;
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -107,10 +105,28 @@ BEGIN
         SET MESSAGE_TEXT = 'Quantity must be greater than zero';
     END IF;
 
+    SELECT COUNT(*) INTO v_count
+    FROM products
+    WHERE product_id = p_product1;
+
+    IF v_count = 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'First product not found';
+    END IF;
+
+    SELECT COUNT(*) INTO v_count
+    FROM products
+    WHERE product_id = p_product2;
+
+    IF v_count = 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Second product not found';
+    END IF;
+
     UPDATE products
     SET stock_quantity = stock_quantity - p_quantity1
     WHERE product_id = p_product1
-      AND stock_quantity >= p_quantity1;
+    AND stock_quantity >= p_quantity1;
 
     IF ROW_COUNT() = 0 THEN
         SIGNAL SQLSTATE '45000'
@@ -120,7 +136,7 @@ BEGIN
     UPDATE products
     SET stock_quantity = stock_quantity - p_quantity2
     WHERE product_id = p_product2
-      AND stock_quantity >= p_quantity2;
+    AND stock_quantity >= p_quantity2;
 
     IF ROW_COUNT() = 0 THEN
         SIGNAL SQLSTATE '45000'
@@ -128,12 +144,10 @@ BEGIN
     END IF;
 
     SELECT price INTO v_price1
-    FROM products
-    WHERE product_id = p_product1;
+    FROM products WHERE product_id = p_product1;
 
     SELECT price INTO v_price2
-    FROM products
-    WHERE product_id = p_product2;
+    FROM products WHERE product_id = p_product2;
 
     INSERT INTO orders
     VALUES (p_order_id, p_customer_name, '2026-12-28', 'PLACED');
@@ -149,7 +163,7 @@ END //
 
 DELIMITER ;
 
--- Successful reservation: Mouse 2 and Keyboard 1
+-- Successful reservation
 
 CALL reserve_order(105, 'Rahul', 1, 2, 2, 1);
 
@@ -158,7 +172,7 @@ FROM products
 ORDER BY product_id;
 
 /*
-OUTPUT - STOCK AFTER SUCCESSFUL RESERVATION
+OUTPUT
 
 +------------+--------------+----------------+
 | product_id | product_name | stock_quantity |
@@ -176,7 +190,7 @@ OUTPUT - STOCK AFTER SUCCESSFUL RESERVATION
 SELECT * FROM orders WHERE order_id = 105;
 
 /*
-OUTPUT - SUCCESSFUL ORDER
+OUTPUT
 
 +----------+--------------+------------+-------------+
 | order_id | customer_name| order_date | order_status|
@@ -191,7 +205,7 @@ FROM order_items
 WHERE order_id = 105;
 
 /*
-OUTPUT - ORDER ITEMS
+OUTPUT
 
 +----------+------------+----------+------------+
 | order_id | product_id | quantity | unit_price |
@@ -202,22 +216,17 @@ OUTPUT - ORDER ITEMS
 2 rows in set
 */
 
--- Demonstrate rollback when stock is insufficient.
--- USB Hub has 10 units and Monitor has 8 units.
--- First update succeeds, but second update fails.
--- Both stock changes must be rolled back.
+-- Demonstrate rollback due to insufficient stock
 
 CALL reserve_order(106, 'Meena', 3, 2, 4, 10);
 
 /*
-OUTPUT - FAILED RESERVATION
+OUTPUT
 
 ERROR: Insufficient stock for second product
 
-The transaction is rolled back.
+The first stock update is rolled back.
 No order with order_id 106 is inserted.
-The USB Hub stock is restored to 10.
-The Monitor stock remains 8.
 */
 
 SELECT product_id, product_name, stock_quantity
@@ -225,7 +234,7 @@ FROM products
 WHERE product_id IN (3, 4);
 
 /*
-OUTPUT - STOCK AFTER ROLLBACK
+OUTPUT
 
 +------------+--------------+----------------+
 | product_id | product_name | stock_quantity |
@@ -244,8 +253,93 @@ OUTPUT
 Empty set
 */
 
--- TASK 2: List products whose stock is below
--- the average stock of their category.
+-- Release reserved stock when payment fails
+
+DELIMITER //
+
+CREATE PROCEDURE release_stock(IN p_order_id INT)
+BEGIN
+    DECLARE v_status VARCHAR(20);
+    DECLARE v_count INT;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SELECT COUNT(*) INTO v_count
+    FROM orders
+    WHERE order_id = p_order_id;
+
+    IF v_count = 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Order not found';
+    END IF;
+
+    SELECT order_status INTO v_status
+    FROM orders
+    WHERE order_id = p_order_id
+    FOR UPDATE;
+
+    IF v_status <> 'PLACED' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Order cannot be cancelled';
+    END IF;
+
+    UPDATE products p
+    JOIN (
+        SELECT product_id, SUM(quantity) AS total_quantity
+        FROM order_items
+        WHERE order_id = p_order_id
+        GROUP BY product_id
+    ) oi ON p.product_id = oi.product_id
+    SET p.stock_quantity = p.stock_quantity + oi.total_quantity;
+
+    UPDATE orders
+    SET order_status = 'PAYMENT_FAILED'
+    WHERE order_id = p_order_id;
+
+    COMMIT;
+END //
+
+DELIMITER ;
+
+CALL release_stock(105);
+
+SELECT product_id, product_name, stock_quantity
+FROM products
+WHERE product_id IN (1, 2);
+
+/*
+OUTPUT
+
++------------+--------------+----------------+
+| product_id | product_name | stock_quantity |
++------------+--------------+----------------+
+|          1 | Mouse        |             20 |
+|          2 | Keyboard     |             15 |
++------------+--------------+----------------+
+2 rows in set
+*/
+
+SELECT order_id, customer_name, order_status
+FROM orders WHERE order_id = 105;
+
+/*
+OUTPUT
+
++----------+--------------+---------------+
+| order_id | customer_name| order_status  |
++----------+--------------+---------------+
+|      105 | Rahul        | PAYMENT_FAILED|
++----------+--------------+---------------+
+1 row in set
+*/
+
+-- TASK 2: Products with stock below category average
 
 SELECT
     p.product_id,
@@ -254,7 +348,7 @@ SELECT
     p.stock_quantity
 FROM products p
 JOIN categories c
-    ON p.category_id = c.category_id
+ON p.category_id = c.category_id
 WHERE p.stock_quantity < (
     SELECT AVG(p2.stock_quantity)
     FROM products p2
@@ -263,7 +357,7 @@ WHERE p.stock_quantity < (
 ORDER BY c.category_name, p.product_id;
 
 /*
-OUTPUT - PRODUCTS BELOW CATEGORY AVERAGE STOCK
+OUTPUT
 
 +------------+--------------+---------------+----------------+
 | product_id | product_name | category_name | stock_quantity |
